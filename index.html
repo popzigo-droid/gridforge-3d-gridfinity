@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GridForge 3D — Parametric Gridfinity Drawer &amp; Desk Bin Configurator (42mm)</title>
+<style>
+  :root {
+    --bg: #090d14;
+    --panel: #111824;
+    --border: #233046;
+    --accent: #f0b85c;
+    --accent2: #52c4ff;
+    --text: #ecf2fa;
+    --muted: #8ea0ba;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #sidebar {
+    width: 380px;
+    min-width: 330px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px 16px 24px;
+    gap: 11px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .brand h1 { font-size: 18px; color: var(--accent); letter-spacing: 0.3px; }
+  .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .badge {
+    background: rgba(82,196,255,0.14);
+    border: 1px solid rgba(82,196,255,0.44);
+    color: var(--accent2);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .section {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); }
+  .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .preset-btn {
+    background: #182336;
+    color: var(--text);
+    border: 1px solid #2c3d59;
+    border-radius: 7px;
+    padding: 6px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .dim-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .dim-table td { padding: 3.5px 2px; vertical-align: middle; }
+  .dim-table td:last-child { text-align: right; width: 78px; }
+  .num-in {
+    width: 66px;
+    background: #0b1019;
+    color: var(--accent2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  select {
+    width: 100%;
+    background: #0b1019;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button, .btn-link {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:hover, .btn-link:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); color: #11161f; }
+  .btn-secondary { background: #1c2940; color: var(--text); border: 1px solid #324769; }
+  .btn-buy {
+    background: linear-gradient(135deg, #27c281, #199e68);
+    color: #fff;
+    display: block;
+    width: 100%;
+    padding: 10px;
+    font-size: 12.5px;
+  }
+  .cross-links {
+    display: flex;
+    gap: 6px;
+    font-size: 11px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .cross-links a { color: var(--accent2); text-decoration: none; }
+  .cross-links a:hover { text-decoration: underline; }
+  #viewport {
+    flex: 1;
+    position: relative;
+    background: radial-gradient(circle at 55% 42%, #1b2436 0%, #090d14 78%);
+  }
+  #hud {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: rgba(11, 16, 25, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.55;
+    pointer-events: none;
+  }
+  #hud b { color: var(--accent); }
+  #hint {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    background: rgba(11, 16, 25, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  @media (max-width: 820px) {
+    body { flex-direction: column; overflow: auto; height: auto; }
+    #sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    #viewport { height: 55vh; min-height: 360px; }
+  }
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="brand">
+    <div>
+      <h1>GridForge 3D</h1>
+      <span>42 mm Gridfinity Parametric Bin Generator</span>
+    </div>
+    <span class="badge">Zero Supports</span>
+  </div>
+
+  <div class="section">
+    <h2>Quick Gridfinity Presets</h2>
+    <div class="preset-row">
+      <button class="preset-btn" onclick="applyPreset(1,1,4,1,1,true,true)">1×1×4u<br>Mini</button>
+      <button class="preset-btn" onclick="applyPreset(2,1,4,2,1,true,true)">2×1×4u<br>Bits/SD</button>
+      <button class="preset-btn" onclick="applyPreset(3,2,6,3,2,true,true)">3×2×6u<br>Pro Bin</button>
+      <button class="preset-btn" onclick="applyPreset(4,2,6,4,2,true,true)">4×2×6u<br>Drawer</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>1. Official Gridfinity Grid (42 mm pitch)</h2>
+    <table class="dim-table">
+      <tr><td>Grid Units X (1–6)</td><td><input id="nGX" class="num-in" type="number" min="1" max="6" step="1" value="3"></td></tr>
+      <tr><td>Grid Units Y (1–6)</td><td><input id="nGY" class="num-in" type="number" min="1" max="6" step="1" value="2"></td></tr>
+      <tr><td>Height Units (7 mm/u, 2–10)</td><td><input id="nHU" class="num-in" type="number" min="2" max="10" step="1" value="6"></td></tr>
+      <tr><td>Wall Thickness (mm)</td><td><input id="nW" class="num-in" type="number" min="1.2" max="3.6" step="0.2" value="1.8"></td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>2. Compartments &amp; Ergonomics</h2>
+    <table class="dim-table">
+      <tr><td>Divisions X (1–6)</td><td><input id="nCX" class="num-in" type="number" min="1" max="6" step="1" value="3"></td></tr>
+      <tr><td>Divisions Y (1–6)</td><td><input id="nCY" class="num-in" type="number" min="1" max="6" step="1" value="2"></td></tr>
+    </table>
+    <div class="chk-row"><label for="chkScoop">Front Finger-Scoop Ramps (45°)</label><input id="chkScoop" type="checkbox" checked></div>
+    <div class="chk-row"><label for="chkLabel">Angled Rear Label Shelf (11 mm)</label><input id="chkLabel" type="checkbox" checked></div>
+    <div class="chk-row"><label for="chkLip">Gridfinity Stacking Top Lip</label><input id="chkLip" type="checkbox" checked></div>
+    <label style="font-size:11px;color:var(--muted);margin-top:2px;">Filament Finish Preview</label>
+    <select id="selColor">
+      <option value="#232a36">Matte Charcoal PLA (Default)</option>
+      <option value="#a07b4b">Warm Bronze PLA</option>
+      <option value="#dbe2ee">Nordic Matte White PLA</option>
+      <option value="#214c42">Workshop Forest Green PLA</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <h2>3. Export 3D Print Files</h2>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="exportSTL()">⬇ Download .STL</button>
+      <button class="btn-secondary" onclick="exportSCAD()">⬇ Export .SCAD</button>
+    </div>
+    <a id="buyLink" class="btn-link btn-buy" href="https://polar.sh/ema" target="_blank" rel="noopener">
+      🛒 Full EMA 3D Studio Storefront (Pro Packs — 2,99 €)
+    </a>
+    <div class="cross-links">
+      More Free 3D Tools:
+      <a href="https://popzigo-droid.github.io/boxforge-3d-jewelry-box/" target="_blank">BoxForge Jewelry Box</a> ·
+      <a href="https://popzigo-droid.github.io/deskforge-3d-cable-organizer/" target="_blank">DeskForge Cable Organizer</a>
+    </div>
+  </div>
+</div>
+
+<div id="viewport">
+  <div id="hud">
+    <div><b>GridForge 3D</b> — Official 42 mm Gridfinity Compatible</div>
+    <div id="hudDims">Grid: 3×2×6u (125.5 × 83.5 × 46.4 mm)</div>
+    <div id="hudComp">Compartments: 3 × 2 (6 cells) · Scoop: ON · Label: ON</div>
+    <div id="hudEst">Est. Filament: ~72 g PLA · 100% Support-Free FDM</div>
+  </div>
+  <div id="hint">Left-Drag: Orbit · Right-Drag: Pan · Scroll: Zoom</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+
+const vp = document.getElementById('viewport');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, vp.clientWidth / vp.clientHeight, 1, 2000);
+camera.position.set(145, 130, 155);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(vp.clientWidth, vp.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+vp.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 22, 0);
+
+scene.add(new THREE.AmbientLight(0xd9e6f7, 0.76));
+const key = new THREE.DirectionalLight(0xfff4e0, 1.85);
+key.position.set(180, 260, 180);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x88bfff, 0.85);
+fill.position.set(-200, 130, -140);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffcb80, 0.9);
+rim.position.set(0, 120, -240);
+scene.add(rim);
+
+scene.add(new THREE.GridHelper(336, 8, 0x3a4a66, 0x1b2436));
+
+let modelGroup = new THREE.Group();
+scene.add(modelGroup);
+
+function getParams() {
+  return {
+    gx: Math.max(1, Math.min(6, parseInt(document.getElementById('nGX').value) || 3)),
+    gy: Math.max(1, Math.min(6, parseInt(document.getElementById('nGY').value) || 2)),
+    hu: Math.max(2, Math.min(10, parseInt(document.getElementById('nHU').value) || 6)),
+    wall: Math.max(1.2, Math.min(3.6, parseFloat(document.getElementById('nW').value) || 1.8)),
+    cx: Math.max(1, Math.min(6, parseInt(document.getElementById('nCX').value) || 3)),
+    cy: Math.max(1, Math.min(6, parseInt(document.getElementById('nCY').value) || 2)),
+    scoop: document.getElementById('chkScoop').checked,
+    label: document.getElementById('chkLabel').checked,
+    lip: document.getElementById('chkLip').checked,
+    color: document.getElementById('selColor').value,
+  };
+}
+
+function addBox(group, mat, w, h, d, x, y, z) {
+  if (w <= 0.2 || h <= 0.2 || d <= 0.2) return;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  group.add(m);
+}
+
+function addWedgeRamp(group, mat, widthX, depthZ, heightY, x, baseY, frontZ, flipZ = false) {
+  const shape = new THREE.Shape();
+  if (!flipZ) {
+    shape.moveTo(0, 0);
+    shape.lineTo(depthZ, 0);
+    shape.lineTo(0, heightY);
+    shape.closePath();
+  } else {
+    shape.moveTo(0, 0);
+    shape.lineTo(-depthZ, 0);
+    shape.lineTo(-depthZ, -1.4);
+    shape.lineTo(0, -heightY);
+    shape.closePath();
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: widthX, bevelEnabled: false });
+  // Map extrude Z -> X, shape X -> -Z (or +Z), shape Y -> Y
+  geo.rotateY(Math.PI / 2);
+  geo.translate(x - widthX / 2, baseY, frontZ);
+  const mesh = new THREE.Mesh(geo, mat);
+  group.add(mesh);
+}
+
+function rebuildModel() {
+  const p = getParams();
+  scene.remove(modelGroup);
+  modelGroup = new THREE.Group();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(p.color),
+    roughness: 0.42,
+    metalness: 0.08,
+  });
+
+  const PITCH = 42.0;
+  const totalX = p.gx * PITCH - 0.5;
+  const totalZ = p.gy * PITCH - 0.5;
+  const baseH = 4.75;
+  const floorTopY = 7.0;
+  const bodyH = p.hu * 7.0;
+  const lipH = p.lip ? 4.4 : 0;
+  const totalH = bodyH + lipH;
+  const innerX = totalX - 2 * p.wall;
+  const innerZ = totalZ - 2 * p.wall;
+
+  // 1. Official 42mm Gridfinity stepped/tapered feet (solid constructive grid)
+  for (let ix = 0; ix < p.gx; ix++) {
+    for (let iz = 0; iz < p.gy; iz++) {
+      const fx = -(p.gx - 1) * PITCH / 2 + ix * PITCH;
+      const fz = -(p.gy - 1) * PITCH / 2 + iz * PITCH;
+      addBox(modelGroup, mat, 36.2, 1.4, 36.2, fx, 0.7, fz);
+      addBox(modelGroup, mat, 38.4, 1.8, 38.4, fx, 2.3, fz);
+      addBox(modelGroup, mat, 41.2, 1.6, 41.2, fx, 4.0, fz);
+    }
+  }
+
+  // 2. Solid continuous floor slab (baseH -> floorTopY)
+  addBox(modelGroup, mat, totalX, floorTopY - baseH + 0.1, totalZ, 0, baseH + (floorTopY - baseH) / 2, 0);
+
+  // 3. Four solid outer bin walls (floorTopY -> totalH)
+  const wallH = totalH - floorTopY;
+  const wallY = floorTopY + wallH / 2;
+  addBox(modelGroup, mat, totalX, wallH, p.wall, 0, wallY,  totalZ / 2 - p.wall / 2); // front
+  addBox(modelGroup, mat, totalX, wallH, p.wall, 0, wallY, -totalZ / 2 + p.wall / 2); // rear
+  addBox(modelGroup, mat, p.wall, wallH, innerZ, -totalX / 2 + p.wall / 2, wallY, 0); // left
+  addBox(modelGroup, mat, p.wall, wallH, innerZ,  totalX / 2 - p.wall / 2, wallY, 0); // right
+
+  // 4. Internal dividers
+  const divH = Math.max(6, bodyH - floorTopY - 1.0);
+  const divY = floorTopY + divH / 2;
+  const divT = 1.4;
+  for (let i = 1; i < p.cx; i++) {
+    const px = -innerX / 2 + i * (innerX / p.cx);
+    addBox(modelGroup, mat, divT, divH, innerZ, px, divY, 0);
+  }
+  for (let j = 1; j < p.cy; j++) {
+    const pz = -innerZ / 2 + j * (innerZ / p.cy);
+    addBox(modelGroup, mat, innerX, divH, divT, 0, divY, pz);
+  }
+
+  // 5. Front 45-deg finger-scoop ramps (along +Z front face of each row)
+  if (p.scoop) {
+    const sr = Math.min(10.5, (bodyH - floorTopY) * 0.42, (innerZ / p.cy) * 0.34);
+    for (let j = 0; j < p.cy; j++) {
+      const rowFrontZ = innerZ / 2 - j * (innerZ / p.cy);
+      // Ramp goes from rowFrontZ toward -Z
+      addWedgeRamp(modelGroup, mat, innerX, sr, sr, 0, floorTopY, rowFrontZ, false);
+    }
+  }
+
+  // 6. Support-free 45-deg rear label shelf (along -Z rear wall)
+  if (p.label) {
+    const sd = Math.min(11.0, (innerZ / p.cy) * 0.30);
+    if (bodyH - sd > floorTopY + 3) {
+      addWedgeRamp(modelGroup, mat, innerX, sd, sd + 1.4, 0, bodyH - 0.6, -innerZ / 2, true);
+    }
+  }
+
+  scene.add(modelGroup);
+
+  const estG = Math.round((totalX * totalZ * 3.0 + (totalX + totalZ) * 2 * wallH * p.wall) / 1000 * 0.68);
+  document.getElementById('hudDims').textContent = `Grid: ${p.gx}×${p.gy}×${p.hu}u (${totalX.toFixed(1)} × ${totalZ.toFixed(1)} × ${totalH.toFixed(1)} mm)`;
+  document.getElementById('hudComp').textContent = `Compartments: ${p.cx} × ${p.cy} (${p.cx * p.cy} cells) · Scoop: ${p.scoop ? 'ON' : 'OFF'} · Label: ${p.label ? 'ON' : 'OFF'}`;
+  document.getElementById('hudEst').textContent = `Est. Filament: ~${estG} g PLA · 100% Support-Free FDM (42 mm Gridfinity)`;
+}
+
+['nGX','nGY','nHU','nW','nCX','nCY','chkScoop','chkLabel','chkLip','selColor'].forEach(id => {
+  document.getElementById(id).addEventListener('input', rebuildModel);
+  document.getElementById(id).addEventListener('change', rebuildModel);
+});
+
+window.applyPreset = (gx, gy, hu, cx, cy, scoop, label) => {
+  document.getElementById('nGX').value = gx;
+  document.getElementById('nGY').value = gy;
+  document.getElementById('nHU').value = hu;
+  document.getElementById('nCX').value = cx;
+  document.getElementById('nCY').value = cy;
+  document.getElementById('chkScoop').checked = scoop;
+  document.getElementById('chkLabel').checked = label;
+  rebuildModel();
+};
+
+window.exportSTL = () => {
+  const p = getParams();
+  const clone = modelGroup.clone();
+  clone.rotation.x = Math.PI / 2;
+  clone.updateMatrixWorld(true);
+  const exporter = new STLExporter();
+  const binary = exporter.parse(clone, { binary: true });
+  const blob = new Blob([binary], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `GridForge_${p.gx}x${p.gy}x${p.hu}u_${p.cx}x${p.cy}cells.stl`;
+  a.click();
+};
+
+window.exportSCAD = () => {
+  const p = getParams();
+  const scad = `// Generated by GridForge 3D Configurator (Official 42mm Gridfinity Pitch)\ngrid_x = ${p.gx};\ngrid_y = ${p.gy};\nheight_units = ${p.hu};\ncompartments_x = ${p.cx};\ncompartments_y = ${p.cy};\nwall_thickness = ${p.wall};\nfinger_scoop = ${p.scoop};\nlabel_shelf = ${p.label};\nstacking_lip = ${p.lip};\n// Load with EMA_Parametric_GridForge_Gridfinity.scad in OpenSCAD / MakerWorld Customizer\n`;
+  const blob = new Blob([scad], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `GridForge_${p.gx}x${p.gy}x${p.hu}u_Preset.scad`;
+  a.click();
+};
+
+rebuildModel();
+window.addEventListener('resize', () => {
+  camera.aspect = vp.clientWidth / vp.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(vp.clientWidth, vp.clientHeight);
+});
+(function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
